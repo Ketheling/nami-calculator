@@ -124,3 +124,9 @@ setInterval(() => {
 
   figurinhas[indiceAtual].style.opacity = "1";
 }, 3000);
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker
+    .register("./service-worker.js")
+    .then(() => console.log("Aplicativo registrado!"))
+    .catch((error) => console.log("Erro:", error));
+}

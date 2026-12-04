@@ -1,0 +1,23 @@
+{
+  "name": "Nami Calculator",
+  "short_name": "Nami Calc",
+  "description": "Calculadora temática da Nami",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8c8dc",
+  "theme_color": "#f8c8dc",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "assets/icon192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

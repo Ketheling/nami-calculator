@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nami Calculator</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <main class="calculator">
+      <header>
+        <div>
+          <small>✦ GRAND LINE ✦</small>
+          <h1>Nami Calc</h1>
+          <p>Contando meus berries! ♡</p>
+        </div>
+        <div class="nami-slider">
+          <img id="nami" src="assets/nami1.gif" alt="Nami" />
+          <img id="nami2" src="assets/nami2.gif" alt="Nami" />
+          <img src="assets/nami4.gif" alt="Nami" />
+          <img src="assets/nami5.gif" alt="Nami" />
+          <img src="assets/nami7.gif" alt="Nami" />
+          <img src="assets/nami8.gif" alt="Nami" />
+          <img src="assets/nami9.gif" alt="Nami" />
+        </div>
+      </header>
+      <section class="display" aria-label="Visor">
+        <div id="history"></div>
+        <output id="result" aria-live="polite">0</output>
+      </section>
+      <div class="keys">
+        <button data-key="AC">♡ AC</button><button data-key="±">±</button
+        ><button data-key="%">%</button><button data-key="÷">÷</button>
+        <button data-key="7">7</button><button data-key="8">8</button
+        ><button data-key="9">9</button><button data-key="×">×</button>
+        <button data-key="4">4</button><button data-key="5">5</button
+        ><button data-key="6">6</button><button data-key="−">−</button>
+        <button data-key="1">1</button><button data-key="2">2</button
+        ><button data-key="3">3</button><button data-key="+">+</button>
+        <button data-key="0">0</button>
+        <button data-key=",">,</button>
+        <button data-key="Backspace">⌫</button>
+        <button class="equal" data-key="=">=</button>
+      </div>
+      <p id="message" aria-live="polite">✧ Cada berry conta! ✧</p>
+      <div id="coins" aria-hidden="true"></div>
+      <footer>Fan project • One Piece ♡</footer>
+    </main>
+  </body>
+</html>

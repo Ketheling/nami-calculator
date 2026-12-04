@@ -1,0 +1,152 @@
+/* GIFDB shared masonry packer.
+   Any UL/DIV with class .gdb-masonry gets its .card.content children
+   absolute-positioned into the currently-shortest column so columns
+   bottom-align (Pinterest-style).
+   Falls back to CSS column-count before JS runs. */
+(function(){
+    var PROVIDER_AD_SELECTOR = [
+        'ins.adsbygoogle',
+        '.google-auto-placed',
+        '[data-ad-status]',
+        '[data-adsbygoogle-status]',
+        '[ot-name]',
+        'iframe[src*="googleads"]',
+        'iframe[src*="googlesyndication"]'
+    ].join(',');
+
+    function isProviderAd(item){
+        if (!item || item.nodeType !== 1) return false;
+        if (item.matches(PROVIDER_AD_SELECTOR)) return true;
+        return !!item.querySelector(PROVIDER_AD_SELECTOR);
+    }
+
+    function layout(grid){
+        var mobile = window.matchMedia('(max-width: 767.98px)').matches;
+        var children = Array.from(grid.children).filter(function(el){
+            return el.nodeType === 1;
+        });
+        /* Google Auto Ads and provider experiments can add a new direct child
+           without using GIFDB's feed-ad class. Mark it before measuring so a
+           responsive auction sees one real masonry-column width instead of
+           the whole two-column mobile feed. Explicit GIFDB full-row promos
+           retain their data-gdb-feed-ad-full-row behavior. */
+        children.forEach(function(el){
+            if (!el.classList.contains('card') &&
+                    !el.hasAttribute('data-gdb-feed-ad') && isProviderAd(el)) {
+                el.setAttribute('data-gdb-provider-feed-ad', '');
+            }
+        });
+        var items = children.filter(function(el){
+            return el.classList.contains('card') ||
+                el.hasAttribute('data-gdb-provider-feed-ad') ||
+                (el.hasAttribute('data-gdb-feed-ad') &&
+                    (mobile || !el.classList.contains('gdb-feed-ad-mobile-only')));
+        });
+        if (!items.length) return;
+        grid.classList.remove('gdb-masonry-ready');
+        grid.style.height = '';
+        children.forEach(function(it){
+            it.style.position = ''; it.style.left = ''; it.style.top = '';
+            it.style.width = '';
+        });
+        var cw = grid.clientWidth;
+        var cols, gap;
+        if (cw < 420)      { cols = 2; gap = 8; }
+        else if (cw < 768) { cols = 2; gap = 10; }
+        else if (cw < 992) { cols = 3; gap = 12; }
+        else if (cw < 1280){ cols = 4; gap = 12; }
+        else               { cols = 5; gap = 12; }
+        var colW = Math.floor((cw - gap * (cols - 1)) / cols);
+
+        items.forEach(function(it){
+            var fullSpan = it.hasAttribute('data-gdb-feed-ad-full-row');
+            it.style.width = (fullSpan ? cw : colW) + 'px';
+            if (!fullSpan) it.style.display = 'inline-block';
+            it.style.verticalAlign = 'top';
+        });
+        var heights = items.map(function(it){ return it.getBoundingClientRect().height; });
+
+        grid.classList.add('gdb-masonry-ready');
+        var tops = new Array(cols).fill(0);
+        items.forEach(function(it, i){
+            if (it.hasAttribute('data-gdb-feed-ad-full-row')) {
+                var fullTop = Math.max.apply(null, tops);
+                it.style.left = '0px';
+                it.style.top = fullTop + 'px';
+                it.style.width = cw + 'px';
+                tops.fill(fullTop + heights[i] + gap);
+                return;
+            }
+            var s = 0;
+            for (var c = 1; c < cols; c++) if (tops[c] < tops[s]) s = c;
+            it.style.left  = (s * (colW + gap)) + 'px';
+            it.style.top   = tops[s] + 'px';
+            it.style.width = colW + 'px';
+            tops[s] += heights[i] + gap;
+        });
+        grid.style.height = Math.max.apply(null, tops) + 'px';
+    }
+    function layoutAll(){ document.querySelectorAll('.gdb-masonry').forEach(layout); }
+    window.addEventListener('load', layoutAll);
+    document.addEventListener('DOMContentLoaded', layoutAll);
+    var t, idleToken = null;
+    function queueLayout(delay, preferIdle){
+        clearTimeout(t);
+        if (idleToken !== null && window.cancelIdleCallback) {
+            window.cancelIdleCallback(idleToken);
+            idleToken = null;
+        }
+        t = setTimeout(function(){
+            if (preferIdle && window.requestIdleCallback) {
+                idleToken = window.requestIdleCallback(function(){
+                    idleToken = null;
+                    layoutAll();
+                }, {timeout: 300});
+            } else {
+                requestAnimationFrame(layoutAll);
+            }
+        }, delay);
+    }
+    window.addEventListener('resize', function(){ queueLayout(120, false); }, {passive:true});
+    document.addEventListener('load', function(e){
+        if (!e.target || !e.target.closest || !e.target.closest('.gdb-masonry')) return;
+        if (e.target.tagName === 'IMG' || e.target.tagName === 'IFRAME') {
+            queueLayout(80, true);
+        }
+    }, true);
+    document.addEventListener('DOMContentLoaded', function(){
+        document.querySelectorAll('.gdb-masonry').forEach(function(grid){
+            new MutationObserver(function(mutations){
+                var adChanged = mutations.some(function(mutation){
+                    if (mutation.target.closest && mutation.target.closest(
+                            '.gdb-feed-ad,[data-gdb-provider-feed-ad]')) return true;
+                    return Array.from(mutation.addedNodes || []).some(function(node){
+                        return isProviderAd(node);
+                    });
+                });
+                /* Responsive and auto-injected ads can choose a new size at
+                   every breakpoint. Repack after insertion/fill. */
+                if (adChanged) {
+                    queueLayout(80, true);
+                }
+            }).observe(grid, {childList: true, subtree: true});
+
+            /* AdSense renders through a closed shadow root, so its final size
+               is not guaranteed to produce a DOM mutation we can inspect.
+               Watching each wrapper catches the resulting final box size. */
+            if ('ResizeObserver' in window) {
+                var feedAdResizeObserver = new ResizeObserver(function(entries){
+                    if (!entries.some(function(entry){
+                        return entry.target.hasAttribute('data-gdb-feed-ad');
+                    })) return;
+                    queueLayout(80, true);
+                });
+                grid.querySelectorAll(
+                    '[data-gdb-feed-ad],[data-gdb-provider-feed-ad]'
+                ).forEach(function(ad){
+                    feedAdResizeObserver.observe(ad);
+                });
+            }
+        });
+    });
+})();

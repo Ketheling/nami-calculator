@@ -69,6 +69,9 @@ function press(key) {
     if (operator && !fresh) {
       history.textContent = previous + " " + operator + " " + current + " =";
       current = format(calculate());
+      if (current !== "Erro") {
+        salvarHistorico(history.textContent, current);
+      }
       previous = operator = null;
       fresh = true;
       if (current !== "Erro") celebrate();
@@ -130,3 +133,59 @@ if ("serviceWorker" in navigator) {
     .then(() => console.log("Aplicativo registrado!"))
     .catch((error) => console.log("Erro:", error));
 }
+let contasSalvas = JSON.parse(localStorage.getItem("namiHistorico") || "[]");
+
+function salvarHistorico(conta, resposta) {
+  contasSalvas.unshift({
+    conta: conta,
+    resposta: resposta,
+  });
+
+  contasSalvas = contasSalvas.slice(0, 100);
+
+  localStorage.setItem("namiHistorico", JSON.stringify(contasSalvas));
+}
+const painelHistorico = document.querySelector("#history-panel");
+const listaHistorico = document.querySelector("#history-list");
+
+function mostrarHistorico() {
+  listaHistorico.innerHTML = "";
+
+  if (contasSalvas.length === 0) {
+    listaHistorico.textContent = "Nenhuma conta ainda ♡";
+    return;
+  }
+
+  contasSalvas.forEach((item) => {
+    const div = document.createElement("div");
+    div.className = "history-item";
+
+    div.textContent = item.conta + " " + item.resposta.replace(".", ",");
+
+    div.onclick = () => {
+      current = item.resposta;
+      previous = operator = null;
+      fresh = true;
+      history.textContent = "";
+      result.textContent = current.replace(".", ",");
+      painelHistorico.close();
+    };
+
+    listaHistorico.appendChild(div);
+  });
+}
+
+document.querySelector("#history-btn").onclick = () => {
+  mostrarHistorico();
+  painelHistorico.showModal();
+};
+
+document.querySelector("#close-history").onclick = () => {
+  painelHistorico.close();
+};
+
+document.querySelector("#clear-history").onclick = () => {
+  contasSalvas = [];
+  localStorage.removeItem("namiHistorico");
+  mostrarHistorico();
+};

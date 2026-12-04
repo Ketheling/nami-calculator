@@ -161,3 +161,60 @@ footer {
 .nami-slider img:first-child {
   opacity: 1;
 }
+#history-btn {
+  background: #fff0f6;
+  color: #9c275b;
+  border: 1px solid #e5a0bf;
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 10px;
+  width: auto;
+}
+
+#history-btn:hover {
+  background: #f8c8dc;
+}
+#history-panel {
+  background: #fff0f6;
+  color: #9c275b;
+  border: 2px solid #e5a0bf;
+  border-radius: 20px;
+  padding: 20px;
+  width: 85%;
+  max-width: 350px;
+  box-sizing: border-box;
+  margin: auto;
+}
+
+#history-panel::backdrop {
+  background: rgba(80, 20, 50, 0.5);
+}
+
+#history-list {
+  max-height: 300px;
+  overflow-y: auto;
+  margin: 15px 0;
+}
+
+.history-item {
+  background: white;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 8px;
+  text-align: right;
+  cursor: pointer;
+}
+
+#clear-history,
+#close-history {
+  background: #f8c8dc;
+  color: #9c275b;
+  border: none;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 13px;
+  cursor: pointer;
+}

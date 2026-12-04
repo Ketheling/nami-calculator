@@ -1,4 +1,4 @@
-const CACHE_NAME = "nami-calc-v1";
+const CACHE_NAME = "nami-calc-v2";
 
 const arquivos = [
   "./",
